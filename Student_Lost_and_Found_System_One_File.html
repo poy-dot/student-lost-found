@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Lost & Found System</title>
+<style>
+:root{--primary:#244b74;--light:#eef4fa;--bg:#f5f7fb;--text:#202938}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{background:var(--primary);color:white;padding:18px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.logo h1{font-size:23px;margin:0}.logo p{margin:4px 0 0;font-size:13px;opacity:.9}
+nav button{background:white;color:var(--primary);border:0;border-radius:7px;padding:9px 11px;margin:2px;cursor:pointer;font-weight:bold}
+main{max-width:1100px;margin:24px auto;padding:0 16px}.page{display:none}.page.active{display:block}
+.hero,.panel,.form{background:white;border-radius:14px;padding:22px;box-shadow:0 3px 12px #0001;margin-bottom:18px}
+.hero h2{margin-top:0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.stat{background:var(--light);border-radius:10px;padding:15px;text-align:center}.stat strong{font-size:28px;display:block;color:var(--primary)}
+.btn{border:0;border-radius:7px;padding:11px 16px;cursor:pointer;font-weight:bold}.primary{background:var(--primary);color:white}.secondary{background:#e9eef4;color:var(--primary)}
+.form{max-width:680px}.form h2{margin-top:0}label{font-weight:bold;display:block;margin-top:10px}
+input,select,textarea{width:100%;padding:11px;margin:5px 0 9px;border:1px solid #cbd3dd;border-radius:7px;font:inherit}textarea{min-height:90px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}.toolbar input{flex:1;min-width:220px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.item{background:white;border-radius:12px;padding:16px;box-shadow:0 2px 9px #0001}
+.icon{height:105px;border-radius:9px;background:#e9edf3;display:flex;align-items:center;justify-content:center;font-size:48px;margin-bottom:12px}
+.badge{display:inline-block;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:bold;background:#e8f4eb;color:#176b37}.badge.lost{background:#fff0ee;color:#a33}
+.item h3{margin:10px 0}.item p{font-size:14px;line-height:1.4}
+.empty{background:white;padding:30px;text-align:center;border-radius:10px;grid-column:1/-1}
+.note{background:#fff8df;border-left:4px solid #d5a600;padding:12px;border-radius:6px}
+footer{text-align:center;padding:28px;color:#697386}
+@media(max-width:800px){.grid{grid-template-columns:1fr 1fr}}
+@media(max-width:550px){.grid,.stats{grid-template-columns:1fr}header{align-items:flex-start}.logo{width:100%}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo"><h1>🔎 Student Lost & Found</h1><p>ICT Project • BEED 2C</p></div>
+<nav>
+<button onclick="page('home')">Home</button>
+<button onclick="page('lost')">Report Lost</button>
+<button onclick="page('found')">Report Found</button>
+<button onclick="page('browse')">Browse Items</button>
+</nav>
+</header>
+
+<main>
+<section id="home" class="page active">
+<div class="hero">
+<h2>Find it. Report it. Return it. 🎓</h2>
+<p>A simple campus platform where students can report lost items, report found items, search reports, and update an item when it has been claimed.</p>
+<div class="stats">
+<div class="stat"><strong id="lostTotal">0</strong>Open Lost Items</div>
+<div class="stat"><strong id="foundTotal">0</strong>Open Found Items</div>
+<div class="stat"><strong id="claimedTotal">0</strong>Claimed Items</div>
+</div>
+<button class="btn primary" onclick="page('lost')">+ Report Lost Item</button>
+<button class="btn secondary" onclick="page('found')">+ Report Found Item</button>
+</div>
+<div class="panel">
+<h3>How the system works</h3>
+<p><b>1.</b> Student reports an item → <b>2.</b> Item is listed → <b>3.</b> Students search the reports → <b>4.</b> They contact the reporter → <b>5.</b> Item is marked claimed.</p>
+</div>
+</section>
+
+<section id="lost" class="page">
+<form class="form" onsubmit="submitReport(event,'Lost')">
+<h2>🔎 Report a Lost Item</h2>
+<label>Item Name</label><input id="lostName" required placeholder="Example: Student ID">
+<label>Category</label><select id="lostCat"><option>School ID</option><option>Wallet</option><option>Phone</option><option>Bag</option><option>Keys</option><option>School Supplies</option><option>Other</option></select>
+<label>Last Seen Location</label><input id="lostLoc" required placeholder="Example: Library">
+<label>Date</label><input id="lostDate" type="date" required>
+<label>Description</label><textarea id="lostDesc" required placeholder="Describe the item..."></textarea>
+<label>Reporter Name</label><input id="lostPerson" required placeholder="Your name">
+<label>Contact</label><input id="lostContact" required placeholder="Messenger/phone/email">
+<button class="btn primary">Submit Lost Report</button>
+</form>
+</section>
+
+<section id="found" class="page">
+<form class="form" onsubmit="submitReport(event,'Found')">
+<h2>📦 Report a Found Item</h2>
+<label>Item Name</label><input id="foundName" required placeholder="Example: Black Wallet">
+<label>Category</label><select id="foundCat"><option>School ID</option><option>Wallet</option><option>Phone</option><option>Bag</option><option>Keys</option><option>School Supplies</option><option>Other</option></select>
+<label>Found Location</label><input id="foundLoc" required placeholder="Example: Room 3">
+<label>Date Found</label><input id="foundDate" type="date" required>
+<label>Description</label><textarea id="foundDesc" required placeholder="Describe the item..."></textarea>
+<label>Reporter Name</label><input id="foundPerson" required placeholder="Your name">
+<label>Contact</label><input id="foundContact" required placeholder="Messenger/phone/email">
+<button class="btn primary">Submit Found Report</button>
+</form>
+</section>
+
+<section id="browse" class="page">
+<div class="panel">
+<h2>📋 Browse Lost & Found Items</h2>
+<div class="toolbar">
+<input id="search" placeholder="🔍 Search item, category, location..." oninput="render()">
+<select id="filter" onchange="render()"><option value="All">All</option><option value="Lost">Lost</option><option value="Found">Found</option><option value="Claimed">Claimed</option></select>
+</div>
+<div id="list" class="grid"></div>
+</div>
+</section>
+</main>
+
+<footer>Student Lost & Found System • College ICT Project • Submitted by BEED 2C</footer>
+
+<script>
+const starter=[
+{id:1,type:"Lost",name:"Student ID",cat:"School ID",loc:"Library",date:"2026-08-15",desc:"PCF student ID with black lace.",person:"Britney",contact:"09XX XXX XXXX",status:"Open",icon:"🪪"},
+{id:2,type:"Found",name:"Black Wallet",cat:"Wallet",loc:"Room 3",date:"2026-08-16",desc:"Small black wallet found near the teacher's table.",person:"Jefferson",contact:"09XX XXX XXXX",status:"Open",icon:"👛"},
+{id:3,type:"Found",name:"Blue Ballpen Set",cat:"School Supplies",loc:"Canteen",date:"2026-08-16",desc:"Three blue pens inside a small pouch.",person:"Nicole",contact:"09XX XXX XXXX",status:"Open",icon:"🖊️"}
+];
+let reports=JSON.parse(localStorage.getItem("student_lost_found")||"null")||starter;
+
+function save(){localStorage.setItem("student_lost_found",JSON.stringify(reports))}
+function page(id){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));document.getElementById(id).classList.add("active");if(id==="browse")render();window.scrollTo(0,0)}
+function submitReport(e,type){
+ e.preventDefault();
+ let p=type==="Lost"?"lost":"found";
+ reports.unshift({
+  id:Date.now(),type:type,
+  name:document.getElementById(p+"Name").value,
+  cat:document.getElementById(p+"Cat").value,
+  loc:document.getElementById(p+"Loc").value,
+  date:document.getElementById(p+"Date").value,
+  desc:document.getElementById(p+"Desc").value,
+  person:document.getElementById(p+"Person").value,
+  contact:document.getElementById(p+"Contact").value,
+  status:"Open",icon:type==="Lost"?"🔎":"📦"
+ });
+ save(); updateStats(); e.target.reset(); alert(type+" report submitted successfully!"); page("browse");
+}
+function claim(id){let x=reports.find(r=>r.id===id);if(x){x.status="Claimed";save();updateStats();render();}}
+function render(){
+ let q=(document.getElementById("search")?.value||"").toLowerCase();
+ let f=document.getElementById("filter")?.value||"All";
+ let arr=reports.filter(r=>(f==="All"||r.type===f||r.status===f)&&(r.name+" "+r.cat+" "+r.loc+" "+r.desc).toLowerCase().includes(q));
+ document.getElementById("list").innerHTML=arr.length?arr.map(r=>`
+ <div class="item">
+  <div class="icon">${r.icon}</div>
+  <span class="badge ${r.type==="Lost"?"lost":""}">${r.type} • ${r.status}</span>
+  <h3>${esc(r.name)}</h3>
+  <p><b>Category:</b> ${esc(r.cat)}</p>
+  <p><b>Location:</b> ${esc(r.loc)}</p>
+  <p><b>Date:</b> ${esc(r.date)}</p>
+  <p>${esc(r.desc)}</p>
+  <p><b>Reported by:</b> ${esc(r.person)}<br><b>Contact:</b> ${esc(r.contact)}</p>
+  ${r.status==="Open"?`<button class="btn primary" onclick="claim(${r.id})">✓ Mark as Claimed</button>`:""}
+ </div>`).join(""):`<div class="empty">No matching reports found.</div>`;
+}
+function updateStats(){
+ document.getElementById("lostTotal").textContent=reports.filter(r=>r.type==="Lost"&&r.status!=="Claimed").length;
+ document.getElementById("foundTotal").textContent=reports.filter(r=>r.type==="Found"&&r.status!=="Claimed").length;
+ document.getElementById("claimedTotal").textContent=reports.filter(r=>r.status==="Claimed").length;
+}
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+updateStats();render();
+</script>
+</body>
+</html>
